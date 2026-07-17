@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Accesos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12151a;
+    --surface:#1a1e25;
+    --surface-2:#20242c;
+    --line:#2a2f38;
+    --text:#eeeae3;
+    --muted:#8b93a3;
+    --amber:#e8a33d;
+    --teal:#4fb0a5;
+    --coral:#d9705b;
+    --violet:#8b7fd6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0) 0 0/26px 26px,
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:48px 24px 80px;
+  }
+  .wrap{max-width:920px; margin:0 auto;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:34px;
+    letter-spacing:-0.01em;
+  }
+  .count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  form{
+    display:flex;
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+  }
+  form input{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    padding:11px 14px;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  form input:focus{border-color:var(--amber);}
+  form input#nombre{flex:1 1 140px; min-width:110px;}
+  form input#url{flex:2 1 220px; min-width:160px;}
+  form input#categoria{flex:1 1 130px; min-width:110px;}
+  form button{
+    background:var(--amber);
+    color:#1a1408;
+    border:none;
+    border-radius:9px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:11px 20px;
+    cursor:pointer;
+    transition:filter .15s ease, transform .1s ease;
+    white-space:nowrap;
+  }
+  form button:hover{filter:brightness(1.08);}
+  form button:active{transform:scale(0.97);}
+
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:28px;
+  }
+  .filter-pill{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.03em;
+    color:var(--muted);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 14px;
+    cursor:pointer;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .filter-pill:hover{color:var(--text); border-color:var(--muted);}
+  .filter-pill.active{
+    color:#1a1408;
+    background:var(--amber);
+    border-color:var(--amber);
+  }
+
+  .section{margin-bottom:32px;}
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px;
+  }
+
+  .card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 16px 16px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    text-decoration:none;
+    color:var(--text);
+    overflow:hidden;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:4px;
+    background:var(--accent, var(--amber));
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:var(--accent, var(--amber));
+    background:var(--surface-2);
+  }
+  .card-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .favicon{
+    width:28px; height:28px;
+    border-radius:7px;
+    background:var(--surface-2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    overflow:hidden;
+  }
+  .favicon img{width:16px; height:16px;}
+  .card-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    line-height:1.25;
+  }
+  .card-url{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    word-break:break-all;
+    line-height:1.4;
+  }
+  .card-tag{
+    align-self:flex-start;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--accent, var(--amber));
+    background:color-mix(in srgb, var(--accent, var(--amber)) 16%, transparent);
+    border-radius:5px;
+    padding:3px 7px;
+  }
+  .card-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:auto;
+  }
+  .go{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--accent, var(--amber));
+    letter-spacing:0.05em;
+  }
+  .delete-btn{
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:2px 6px;
+    border-radius:6px;
+    transition:color .15s ease, background .15s ease;
+  }
+  .delete-btn:hover{color:var(--coral); background:rgba(217,112,91,0.12);}
+
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    border:1px dashed var(--line);
+    border-radius:14px;
+  }
+  .empty strong{
+    display:block;
+    font-family:'Space Grotesk', sans-serif;
+    color:var(--text);
+    font-size:16px;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+
+  #status{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:28px;
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, form button{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Panel de accesos</div>
+        <h1>Mis enlaces</h1>
+      </div>
+      <div class="count" id="count">0 enlaces guardados</div>
+    </header>
+
+    <form id="form">
+      <input type="text" id="nombre" placeholder="Nombre (ej. Gmail)" required>
+      <input type="text" id="url" placeholder="https://ejemplo.com" required>
+      <input type="text" id="categoria" placeholder="Categoría (ej. Trabajo)" list="categoriasList">
+      <datalist id="categoriasList"></datalist>
+      <button type="submit">+ Añadir</button>
+    </form>
+
+    <div class="filters" id="filters"></div>
+
+    <div class="grid" id="grid">
+      <div class="empty" id="emptyMsg">
+        <strong>Todavía no hay enlaces</strong>
+        Añade uno arriba y aparecerá aquí como tarjeta de acceso rápido.
+      </div>
+    </div>
+
+    <div id="status">cargando...</div>
+  </div>
+
+<script>
+  const ACCENTS = ['#e8a33d','#4fb0a5','#d9705b','#8b7fd6'];
+  const STORAGE_KEY = 'panel-accesos:links';
+  const DEFAULT_CAT = 'General';
+  let links = [];
+  let activeFilter = 'Todas';
+
+  const grid = document.getElementById('grid');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const countEl = document.getElementById('count');
+  const statusEl = document.getElementById('status');
+  const form = document.getElementById('form');
+  const filtersEl = document.getElementById('filters');
+  const categoriasList = document.getElementById('categoriasList');
+
+  function normalizeUrl(raw){
+    let u = raw.trim();
+    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u;
+  }
+
+  function domainOf(url){
+    try{ return new URL(url).hostname.replace(/^www\./,''); }
+    catch(e){ return url; }
+  }
+
+  function accentFor(categoria){
+    let hash = 0;
+    for(let i=0;i<categoria.length;i++) hash = (hash*31 + categoria.charCodeAt(i)) >>> 0;
+    return ACCENTS[hash % ACCENTS.length];
+  }
+
+  function getCategories(){
+    const set = new Set(links.map(l => l.categoria || DEFAULT_CAT));
+    return Array.from(set).sort((a,b) => a.localeCompare(b));
+  }
+
+  function renderFilters(){
+    const cats = getCategories();
+    filtersEl.innerHTML = '';
+    if(cats.length === 0){ filtersEl.style.display = 'none'; return; }
+    filtersEl.style.display = 'flex';
+
+    const makePill = (label, value) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'filter-pill' + (activeFilter === value ? ' active' : '');
+      pill.textContent = label;
+      pill.addEventListener('click', () => { activeFilter = value; render(); });
+      return pill;
+    };
+
+    filtersEl.appendChild(makePill(`Todas (${links.length})`, 'Todas'));
+    cats.forEach(cat => {
+      const n = links.filter(l => (l.categoria || DEFAULT_CAT) === cat).length;
+      filtersEl.appendChild(makePill(`${cat} (${n})`, cat));
+    });
+
+    categoriasList.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+  }
+
+  function buildCard(link){
+    const domain = domainOf(link.url);
+    const categoria = link.categoria || DEFAULT_CAT;
+    const accent = accentFor(categoria);
+    const card = document.createElement('a');
+    card.className = 'card';
+    card.href = link.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.style.setProperty('--accent', accent);
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="favicon"><img src="https://www.google.com/s2/favicons?domain=${domain}&sz=64" alt="" onerror="this.style.display='none'"></div>
+        <div class="card-name">${escapeHtml(link.nombre)}</div>
+      </div>
+      <span class="card-tag">${escapeHtml(categoria)}</span>
+      <div class="card-url">${escapeHtml(domain)}</div>
+      <div class="card-footer">
+        <span class="go">ABRIR →</span>
+        <button class="delete-btn" title="Eliminar" data-id="${link.id}">✕</button>
+      </div>
+    `;
+    card.querySelector('.delete-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      removeLink(link.id);
+    });
+    return card;
+  }
+
+  function render(){
+    renderFilters();
+    grid.querySelectorAll('.card, .section').forEach(el => el.remove());
+    countEl.textContent = links.length + (links.length === 1 ? ' enlace guardado' : ' enlaces guardados');
+    emptyMsg.style.display = links.length ? 'none' : 'block';
+    if(!links.length) return;
+
+    if(activeFilter === 'Todas'){
+      getCategories().forEach(cat => {
+        const catLinks = links.filter(l => (l.categoria || DEFAULT_CAT) === cat);
+        const section = document.createElement('div');
+        section.className = 'section';
+        section.style.gridColumn = '1 / -1';
+        const title = document.createElement('div');
+        title.className = 'section-title';
+        title.textContent = cat;
+        const subGrid = document.createElement('div');
+        subGrid.className = 'grid';
+        catLinks.forEach(link => subGrid.appendChild(buildCard(link)));
+        section.appendChild(title);
+        section.appendChild(subGrid);
+        grid.appendChild(section);
+      });
+    } else {
+      links.filter(l => (l.categoria || DEFAULT_CAT) === activeFilter)
+           .forEach(link => grid.appendChild(buildCard(link)));
+    }
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  async function saveLinks(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(links));
+      statusEl.textContent = 'guardado';
+    }catch(err){
+      statusEl.textContent = 'no se pudo guardar (los cambios solo durarán esta sesión)';
+      console.error(err);
+    }
+  }
+
+  async function loadLinks(){
+    try{
+      const result = await window.storage.get(STORAGE_KEY);
+      links = result ? JSON.parse(result.value) : [];
+      statusEl.textContent = links.length ? 'sincronizado' : 'listo para tu primer enlace';
+    }catch(err){
+      links = [];
+      statusEl.textContent = 'listo para tu primer enlace';
+    }
+    render();
+  }
+
+  function removeLink(id){
+    links = links.filter(l => l.id !== id);
+    render();
+    saveLinks();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombreInput = document.getElementById('nombre');
+    const urlInput = document.getElementById('url');
+    const categoriaInput = document.getElementById('categoria');
+    const nombre = nombreInput.value.trim();
+    const url = normalizeUrl(urlInput.value);
+    const categoria = categoriaInput.value.trim() || DEFAULT_CAT;
+    if(!nombre || !urlInput.value.trim()) return;
+
+    links.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), nombre, url, categoria });
+    nombreInput.value = '';
+    urlInput.value = '';
+    categoriaInput.value = '';
+    nombreInput.focus();
+    render();
+    saveLinks();
+  });
+
+  loadLinks();
+</script>
+</body>
+</html>
